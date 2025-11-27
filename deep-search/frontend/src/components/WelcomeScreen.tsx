@@ -1,5 +1,6 @@
-import { Button } from "@/components/ui/button";
-import { InputForm } from "@/components/InputForm";
+import { Button } from "./ui/button";
+import { InputForm } from "./InputForm";
+import { Sparkles } from "lucide-react";
 
 interface WelcomeScreenProps {
   handleSubmit: (query: string) => void;
@@ -13,42 +14,52 @@ export function WelcomeScreen({
   onCancel,
 }: WelcomeScreenProps) {
   return (
-    // This container fills the space provided by its parent layout (e.g., the left panel in a split view)
-    // and centers its content (the card) within itself.
-    <div className="flex-1 flex flex-col items-center justify-center p-4 overflow-hidden relative">
-      
-      {/* The "Card" Container */}
-      {/* This div now holds the card's styling: background, blur, padding, border, shadow, and hover effect */}
-      <div className="w-full max-w-2xl z-10
-                      bg-neutral-900/50 backdrop-blur-md 
-                      p-8 rounded-2xl border border-neutral-700 
-                      shadow-2xl shadow-black/60 
-                      transition-all duration-300 hover:border-neutral-600">
-        
-        {/* Header section of the card */}
-        <div className="text-center space-y-4">
-          <h1 className="text-4xl font-bold text-white flex items-center justify-center gap-3">
-            ✨ Deep Search - ADK 🚀
+    <div className="flex-1 flex flex-col items-center justify-center p-6 overflow-hidden relative">
+      {/* Animated background orbs */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }}></div>
+      </div>
+
+      {/* Main Card */}
+      <div className="w-full max-w-3xl z-10 space-y-12">
+        {/* Header section */}
+        <div className="text-center space-y-4 animate-fadeInUp">
+          <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent tracking-tight">
+            Deep Search
           </h1>
-          <p className="text-lg text-neutral-300 max-w-md mx-auto">
-            Turns your questions into comprehensive reports!
+          <p className="text-lg text-neutral-400 max-w-2xl mx-auto">
+            Transform your questions into comprehensive research reports
           </p>
         </div>
 
-        {/* Input form section of the card */}
-        <div className="mt-8">
-          <InputForm onSubmit={handleSubmit} isLoading={isLoading} context="homepage" />
+        {/* Input section */}
+        <div className="animate-fadeInUp animation-delay-200">
+          <InputForm
+            onSubmit={handleSubmit}
+            isLoading={isLoading}
+            context="homepage"
+          />
           {isLoading && (
-            <div className="mt-4 flex justify-center">
+            <div className="mt-4 flex justify-center animate-fadeIn">
               <Button
                 variant="outline"
                 onClick={onCancel}
-                className="text-red-400 hover:text-red-300 hover:bg-red-900/20 border-red-700/50" // Enhanced cancel button
+                className="text-red-400 hover:text-red-300 hover:bg-red-500/10 border-red-500/20 hover:border-red-500/40"
               >
                 Cancel
               </Button>
             </div>
           )}
+        </div>
+
+        {/* Feature hints */}
+        <div className="flex items-center justify-center gap-6 text-xs text-neutral-500 animate-fadeInUp animation-delay-400">
+          <span>AI-Powered Research</span>
+          <span>•</span>
+          <span>Comprehensive Analysis</span>
+          <span>•</span>
+          <span>Detailed Reports</span>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 install:
 	@command -v uv >/dev/null 2>&1 || { echo "uv is not installed. Installing uv..."; curl -LsSf https://astral.sh/uv/0.6.12/install.sh | sh; source $HOME/.local/bin/env; }
-	uv sync && npm --prefix frontend install
+	uv sync && cd frontend && npm install
 
 dev:
 	make dev-backend & make dev-frontend
@@ -9,7 +9,7 @@ dev-backend:
 	uv run adk api_server app --allow_origins="*"
 
 dev-frontend:
-	npm --prefix frontend run dev
+	cd frontend && npm run dev
 
 playground:
 	uv run adk web --port 8501

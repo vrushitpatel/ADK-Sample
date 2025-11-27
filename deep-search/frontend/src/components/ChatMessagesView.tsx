@@ -1,14 +1,14 @@
 import type React from "react";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, Copy, CopyCheck } from "lucide-react";
-import { InputForm } from "@/components/InputForm";
-import { Button } from "@/components/ui/button";
+import { ScrollArea } from "./ui/scroll-area";
+import { Loader2, Copy, CopyCheck, Sparkles, Plus } from "lucide-react";
+import { InputForm } from "./InputForm";
+import { Button } from "./ui/button";
 import { useState, ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from 'remark-gfm';
-import { cn } from "@/utils";
-import { Badge } from "@/components/ui/badge";
-import { ActivityTimeline } from "@/components/ActivityTimeline";
+import remarkGfm from "remark-gfm";
+import { cn } from "./../utils";
+import { Badge } from "./ui/badge";
+import { ActivityTimeline } from "./ActivityTimeline";
 
 // Markdown component props type from former ReportView
 type MdComponentProps = {
@@ -40,7 +40,7 @@ const mdComponents = {
     </h3>
   ),
   p: ({ className, children, ...props }: MdComponentProps) => (
-    <p className={cn("mb-3 leading-7", className)} {...props}>
+    <p className={cn("leading-7", className)} {...props}>
       {children}
     </p>
   ),
@@ -148,10 +148,14 @@ const HumanMessageBubble: React.FC<HumanMessageBubbleProps> = ({
   mdComponents,
 }) => {
   return (
-    <div className="text-white rounded-3xl break-words min-h-7 bg-neutral-700 max-w-[100%] sm:max-w-[90%] px-4 pt-3 rounded-br-lg">
-      <ReactMarkdown components={mdComponents} remarkPlugins={[remarkGfm]}>
-        {message.content}
-      </ReactMarkdown>
+    <div className="group relative max-w-[85%]">
+      <div className="text-white rounded-2xl break-words bg-gradient-to-br from-blue-500/20 to-purple-500/20 backdrop-blur-xl px-5 py-3.5 border border-white/10 shadow-lg shadow-purple-900/10 transition-all duration-200 hover:shadow-purple-900/20 hover:border-white/20">
+        <div className="prose prose-invert max-w-none">
+          <ReactMarkdown components={mdComponents} remarkPlugins={[remarkGfm]}>
+            {message.content}
+          </ReactMarkdown>
+        </div>
+      </div>
     </div>
   );
 };
@@ -183,42 +187,50 @@ const AiMessageBubble: React.FC<AiMessageBubbleProps> = ({
 }) => {
   // Show ActivityTimeline if we have processedEvents (this will be the first AI message)
   const shouldShowTimeline = processedEvents.length > 0;
-  
+
   // Condition for DIRECT DISPLAY (interactive_planner_agent OR final report)
-  const shouldDisplayDirectly = 
-    agent === "interactive_planner_agent" || 
+  const shouldDisplayDirectly =
+    agent === "interactive_planner_agent" ||
     (agent === "report_composer_with_citations" && finalReportWithCitations);
-  
+
   if (shouldDisplayDirectly) {
     // Direct display - show content with copy button, and timeline if available
     return (
-      <div className="relative break-words flex flex-col w-full">
+      <div className="relative break-words flex flex-col w-full group">
         {/* Show timeline for interactive_planner_agent if available */}
         {shouldShowTimeline && agent === "interactive_planner_agent" && (
-          <div className="w-full mb-2">
-            <ActivityTimeline 
+          <div className="w-full mb-4">
+            <ActivityTimeline
               processedEvents={processedEvents}
               isLoading={isLoading}
               websiteCount={websiteCount}
             />
           </div>
         )}
-        <div className="flex items-start gap-3">
-          <div className="flex-1">
-            <ReactMarkdown components={mdComponents} remarkPlugins={[remarkGfm]}>
-              {message.content}
-            </ReactMarkdown>
+        <div className="bg-neutral-900/20 backdrop-blur-sm rounded-2xl p-5 border border-white/5 transition-all duration-200 hover:border-white/10">
+          <div className="flex items-start gap-3">
+            <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-to-br from-purple-500/20 to-blue-500/20 flex items-center justify-center border border-white/10">
+              <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+            </div>
+            <div className="flex-1 min-w-0 prose prose-invert max-w-none">
+              <ReactMarkdown
+                components={mdComponents}
+                remarkPlugins={[remarkGfm]}
+              >
+                {message.content}
+              </ReactMarkdown>
+            </div>
+            <button
+              onClick={() => handleCopy(message.content, message.id)}
+              className="flex-shrink-0 p-1.5 hover:bg-white/5 rounded-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
+            >
+              {copiedMessageId === message.id ? (
+                <CopyCheck className="h-3.5 w-3.5 text-green-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5 text-neutral-400 hover:text-neutral-200" />
+              )}
+            </button>
           </div>
-          <button
-            onClick={() => handleCopy(message.content, message.id)}
-            className="p-1 hover:bg-neutral-700 rounded"
-          >
-            {copiedMessageId === message.id ? (
-              <CopyCheck className="h-4 w-4 text-green-500" />
-            ) : (
-              <Copy className="h-4 w-4 text-neutral-400" />
-            )}
-          </button>
         </div>
       </div>
     );
@@ -227,32 +239,37 @@ const AiMessageBubble: React.FC<AiMessageBubbleProps> = ({
     return (
       <div className="relative break-words flex flex-col w-full">
         <div className="w-full">
-          <ActivityTimeline 
+          <ActivityTimeline
             processedEvents={processedEvents}
             isLoading={isLoading}
             websiteCount={websiteCount}
           />
         </div>
         {/* Only show accumulated content if it's not empty and not from research agents */}
-        {message.content && message.content.trim() && agent !== "interactive_planner_agent" && (
-          <div className="flex items-start gap-3 mt-2">
-            <div className="flex-1">
-              <ReactMarkdown components={mdComponents} remarkPlugins={[remarkGfm]}>
-                {message.content}
-              </ReactMarkdown>
+        {message.content &&
+          message.content.trim() &&
+          agent !== "interactive_planner_agent" && (
+            <div className="flex items-start gap-3 mt-2">
+              <div className="flex-1 prose prose-invert max-w-none">
+                <ReactMarkdown
+                  components={mdComponents}
+                  remarkPlugins={[remarkGfm]}
+                >
+                  {message.content}
+                </ReactMarkdown>
+              </div>
+              <button
+                onClick={() => handleCopy(message.content, message.id)}
+                className="p-1.5 hover:bg-white/5 rounded-lg transition-all duration-200"
+              >
+                {copiedMessageId === message.id ? (
+                  <CopyCheck className="h-3.5 w-3.5 text-green-400" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 text-neutral-400" />
+                )}
+              </button>
             </div>
-            <button
-              onClick={() => handleCopy(message.content, message.id)}
-              className="p-1 hover:bg-neutral-700 rounded"
-            >
-              {copiedMessageId === message.id ? (
-                <CopyCheck className="h-4 w-4 text-green-500" />
-              ) : (
-                <Copy className="h-4 w-4 text-neutral-400" />
-              )}
-            </button>
-          </div>
-        )}
+          )}
       </div>
     );
   } else {
@@ -260,19 +277,22 @@ const AiMessageBubble: React.FC<AiMessageBubbleProps> = ({
     return (
       <div className="relative break-words flex flex-col w-full">
         <div className="flex items-start gap-3">
-          <div className="flex-1">
-            <ReactMarkdown components={mdComponents} remarkPlugins={[remarkGfm]}>
+          <div className="flex-1 prose prose-invert max-w-none">
+            <ReactMarkdown
+              components={mdComponents}
+              remarkPlugins={[remarkGfm]}
+            >
               {message.content}
             </ReactMarkdown>
           </div>
           <button
             onClick={() => handleCopy(message.content, message.id)}
-            className="p-1 hover:bg-neutral-700 rounded"
+            className="p-1.5 hover:bg-white/5 rounded-lg transition-all duration-200"
           >
             {copiedMessageId === message.id ? (
-              <CopyCheck className="h-4 w-4 text-green-500" />
+              <CopyCheck className="h-3.5 w-3.5 text-green-400" />
             ) : (
-              <Copy className="h-4 w-4 text-neutral-400" />
+              <Copy className="h-3.5 w-3.5 text-neutral-400" />
             )}
           </button>
         </div>
@@ -282,7 +302,13 @@ const AiMessageBubble: React.FC<AiMessageBubbleProps> = ({
 };
 
 interface ChatMessagesViewProps {
-  messages: { type: "human" | "ai"; content: string; id: string; agent?: string; finalReportWithCitations?: boolean }[];
+  messages: {
+    type: "human" | "ai";
+    content: string;
+    id: string;
+    agent?: string;
+    finalReportWithCitations?: boolean;
+  }[];
   isLoading: boolean;
   scrollAreaRef: React.RefObject<HTMLDivElement | null>;
   onSubmit: (query: string) => void;
@@ -318,37 +344,51 @@ export function ChatMessagesView({
   };
 
   // Find the ID of the last AI message
-  const lastAiMessage = messages.slice().reverse().find(m => m.type === "ai");
+  const lastAiMessage = messages
+    .slice()
+    .reverse()
+    .find((m) => m.type === "ai");
   const lastAiMessageId = lastAiMessage?.id;
 
   return (
     <div className="flex flex-col h-full w-full">
-      {/* Header with New Chat button */}
-      <div className="border-b border-neutral-700 p-4 bg-neutral-800">
-        <div className="max-w-4xl mx-auto flex justify-between items-center">
-          <h1 className="text-lg font-semibold text-neutral-100">Chat</h1>
+      {/* Modern Header */}
+      <div className="border-b border-white/5 p-4 bg-neutral-900/20 backdrop-blur-xl">
+        <div className="max-w-5xl mx-auto flex justify-between items-center">
+          <h1 className="text-base font-semibold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            Deep Search
+          </h1>
           <Button
             onClick={handleNewChat}
             variant="outline"
-            className="bg-neutral-700 hover:bg-neutral-600 text-neutral-100 border-neutral-600 hover:border-neutral-500"
+            size="sm"
+            className="gap-2"
           >
-            New Chat
+            <Plus className="w-4 h-4" />
+            New
           </Button>
         </div>
       </div>
       <div className="flex-1 flex flex-col w-full">
         <ScrollArea ref={scrollAreaRef} className="flex-1 w-full">
-          <div className="p-4 md:p-6 space-y-2 max-w-4xl mx-auto">
-            {messages.map((message) => { // Removed index as it's not directly used for this logic
-              const eventsForMessage = message.type === "ai" ? (messageEvents.get(message.id) || []) : [];
-              
+          <div className="p-6 md:p-8 space-y-6 max-w-5xl mx-auto">
+            {messages.map((message) => {
+              // Removed index as it's not directly used for this logic
+              const eventsForMessage =
+                message.type === "ai"
+                  ? messageEvents.get(message.id) || []
+                  : [];
+
               // Determine if the current AI message is the last one
-              const isCurrentMessageTheLastAiMessage = message.type === "ai" && message.id === lastAiMessageId;
+              const isCurrentMessageTheLastAiMessage =
+                message.type === "ai" && message.id === lastAiMessageId;
 
               return (
                 <div
                   key={message.id}
-                  className={`flex ${message.type === "human" ? "justify-end" : "justify-start"}`}
+                  className={`flex ${
+                    message.type === "human" ? "justify-end" : "justify-start"
+                  }`}
                 >
                   {message.type === "human" ? (
                     <HumanMessageBubble
@@ -362,10 +402,14 @@ export function ChatMessagesView({
                       handleCopy={handleCopy}
                       copiedMessageId={copiedMessageId}
                       agent={message.agent}
-                      finalReportWithCitations={message.finalReportWithCitations}
+                      finalReportWithCitations={
+                        message.finalReportWithCitations
+                      }
                       processedEvents={eventsForMessage}
                       // MODIFIED: Pass websiteCount only if it's the last AI message
-                      websiteCount={isCurrentMessageTheLastAiMessage ? websiteCount : 0}
+                      websiteCount={
+                        isCurrentMessageTheLastAiMessage ? websiteCount : 0
+                      }
                       // MODIFIED: Pass isLoading only if it's the last AI message and global isLoading is true
                       isLoading={isCurrentMessageTheLastAiMessage && isLoading}
                     />
@@ -375,41 +419,47 @@ export function ChatMessagesView({
             })}
             {/* This global "Thinking..." indicator appears below all messages if isLoading is true */}
             {/* It's independent of the per-timeline isLoading state */}
-            {isLoading && !lastAiMessage && messages.some(m => m.type === 'human') && (
-              <div className="flex justify-start">
-                <div className="flex items-center gap-2 text-neutral-400">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Thinking...</span>
+            {isLoading &&
+              !lastAiMessage &&
+              messages.some((m) => m.type === "human") && (
+                <div className="flex justify-start">
+                  <div className="flex items-center gap-2 text-neutral-400">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Thinking...</span>
+                  </div>
                 </div>
-              </div>
-            )}
-             {/* Show "Thinking..." if the last message is human and we are loading, 
+              )}
+            {/* Show "Thinking..." if the last message is human and we are loading, 
                  or if there's an active AI message that is the last one and we are loading.
                  The AiMessageBubble's internal isLoading will handle its own spinner.
                  This one is for the general loading state at the bottom.
              */}
-            {isLoading && messages.length > 0 && messages[messages.length -1].type === 'human' && (
-                 <div className="flex justify-start pl-10 pt-2"> {/* Adjusted padding to align similarly to AI bubble */}
-                    <div className="flex items-center gap-2 text-neutral-400">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Thinking...</span>
-                    </div>
+            {isLoading &&
+              messages.length > 0 &&
+              messages[messages.length - 1].type === "human" && (
+                <div className="flex justify-start pl-10 pt-2">
+                  {" "}
+                  {/* Adjusted padding to align similarly to AI bubble */}
+                  <div className="flex items-center gap-2 text-neutral-400">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Thinking...</span>
+                  </div>
                 </div>
-            )}
+              )}
           </div>
         </ScrollArea>
       </div>
-      <div className="border-t border-neutral-700 p-4 w-full">
-        <div className="max-w-3xl mx-auto">
+      <div className="border-t border-white/5 p-6 w-full bg-neutral-900/20 backdrop-blur-xl">
+        <div className="max-w-4xl mx-auto space-y-4">
           <InputForm onSubmit={onSubmit} isLoading={isLoading} context="chat" />
           {isLoading && (
-            <div className="mt-4 flex justify-center">
+            <div className="flex justify-center animate-fadeIn">
               <Button
                 variant="outline"
                 onClick={onCancel}
-                className="text-red-400 hover:text-red-300"
+                className="text-red-400 hover:text-red-300 hover:bg-red-500/10 border-red-500/20 hover:border-red-500/40"
               >
-                Cancel
+                Cancel Research
               </Button>
             </div>
           )}

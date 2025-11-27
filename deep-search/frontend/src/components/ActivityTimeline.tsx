@@ -1,10 +1,5 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card, CardContent, CardDescription, CardHeader } from "./ui/card";
+import { ScrollArea } from "./ui/scroll-area";
 import {
   Loader2,
   Activity,
@@ -43,24 +38,39 @@ export function ActivityTimeline({
     // Handle new structured data types
     if (typeof data === "object" && data !== null && data.type) {
       switch (data.type) {
-        case 'functionCall':
-          return `Calling function: ${data.name}\nArguments: ${JSON.stringify(data.args, null, 2)}`;
-        case 'functionResponse':
-          return `Function ${data.name} response:\n${JSON.stringify(data.response, null, 2)}`;
-        case 'text':
+        case "functionCall":
+          return `Calling function: ${data.name}\nArguments: ${JSON.stringify(
+            data.args,
+            null,
+            2
+          )}`;
+        case "functionResponse":
+          return `Function ${data.name} response:\n${JSON.stringify(
+            data.response,
+            null,
+            2
+          )}`;
+        case "text":
           return data.content;
-        case 'sources':
-          const sources = data.content as Record<string, { title: string; url: string }>;
+        case "sources":
+          const sources = data.content as Record<
+            string,
+            { title: string; url: string }
+          >;
           if (Object.keys(sources).length === 0) {
             return "No sources found.";
           }
           return Object.values(sources)
-            .map(source => `[${source.title || 'Untitled Source'}](${source.url})`).join(', ');
+            .map(
+              (source) =>
+                `[${source.title || "Untitled Source"}](${source.url})`
+            )
+            .join(", ");
         default:
           return JSON.stringify(data, null, 2);
       }
     }
-    
+
     // Existing logic for backward compatibility
     if (typeof data === "string") {
       // Try to parse as JSON first
@@ -82,12 +92,12 @@ export function ActivityTimeline({
   const isJsonData = (data: any): boolean => {
     // Handle new structured data types
     if (typeof data === "object" && data !== null && data.type) {
-      if (data.type === 'sources') {
+      if (data.type === "sources") {
         return false; // Let ReactMarkdown handle this
       }
-      return data.type === 'functionCall' || data.type === 'functionResponse';
+      return data.type === "functionCall" || data.type === "functionResponse";
     }
-    
+
     // Existing logic
     if (typeof data === "string") {
       try {
@@ -129,7 +139,11 @@ export function ActivityTimeline({
     }
   }, [isLoading, processedEvents]);
   return (
-    <Card className={`border-none rounded-lg bg-neutral-700 ${isTimelineCollapsed ? "h-10 py-2" : "max-h-96 py-2"}`}>
+    <Card
+      className={`border-none rounded-lg bg-neutral-700 ${
+        isTimelineCollapsed ? "h-10 py-2" : "max-h-96 py-2"
+      }`}
+    >
       <CardHeader className="py-0">
         <CardDescription className="flex items-center justify-between">
           <div
